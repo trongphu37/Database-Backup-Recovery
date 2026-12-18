@@ -1,38 +1,113 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bookstore | Recovery lab</title>
-<link rel="stylesheet" href="/assets/style.css">
-<script defer src="/assets/script.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bookstore · MySQL recovery lab</title>
+  <link rel="icon" href="/assets/mark.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/script.js"></script>
 </head>
 <body>
-<header><div><strong>Bookstore</strong> / Recovery lab <span id="version">MySQL</span></div></header>
-<main>
-<div class="line"><h1>Database recovery</h1><button data-action="status">Refresh</button></div>
-<p id="message" role="status">Reading bookstore_db…</p>
-<section class="line">
-<div><small>READ-ONLY SOURCE</small><h2>bookstore_db</h2><div id="total"></div></div>
-<div><small>ISOLATED TEST COPY</small><h2 id="target">Waiting</h2><div id="health"></div></div>
-<div><button data-action="backup">Full backup</button> <button class="teal" data-action="restore">Restore copy</button></div>
-</section>
-<section>
-<h2>Data verification</h2>
-<table><thead><tr><th>Table</th><th>Source rows</th><th>Copy rows</th><th>SHA-256</th><th>Definition</th></tr></thead><tbody id="tables"></tbody></table>
-<p id="checks"></p>
-<hr>
-<h3>Simulate a failure</h3>
-<p>Only the test copy changes. Restore the copy after each failure.</p>
-<div id="faults">
-<button data-action="delete">Delete detail #1</button>
-<button data-action="update">Change order total</button>
-<button data-action="table">Drop detail table</button>
-<button data-action="database">Drop test database</button>
-</div></section>
-<div class="grid">
-<section><h2>Performance</h2><p>Mean duration of completed operations</p><div id="chart"></div></section>
-<section><div class="line"><h2>Activity history</h2><a id="export" href="/history.csv">Export CSV</a></div>
-<div class="scroll"><table><thead><tr><th>UTC</th><th>Action</th><th>ms</th><th>Dump bytes</th><th>Process</th></tr></thead><tbody id="runs"></tbody></table></div></section>
-</div>
-</main></body></html>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#recovery"><img src="/assets/mark.svg" width="36" height="36" alt="">Bookstore</a>
+    <nav aria-label="Workspace">
+      <a href="#recovery" aria-current="page">Recovery lab</a>
+      <a href="#pitr">Point-in-time</a>
+      <a href="#activity">Activity</a>
+    </nav>
+    <span id="version">Connecting…</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="line intro">
+    <div><h1 id="title">Database recovery</h1><p id="message" role="status">Reading the bookstore database…</p></div>
+    <div class="actions">
+      <button data-action="status" data-icon="refresh">Refresh</button>
+      <button data-action="backup" data-icon="backup" disabled>Full backup</button>
+      <button data-action="restore" data-icon="restore" disabled>Restore copy</button>
+      <button data-action="pitr" data-icon="play" class="primary" hidden disabled>Run PITR demo</button>
+      <a id="export" class="button" href="/history.csv" data-icon="download" hidden>Export CSV</a>
+    </div>
+  </div>
+  <div id="recovery">
+    <section class="panel flow" aria-label="Recovery status">
+      <div>
+        <div class="label" data-icon="database">Source database</div>
+        <strong id="total">—</strong>
+        <div id="source" class="meta">Read only</div>
+      </div>
+      <div>
+        <div class="label" data-icon="backup">Full backup</div>
+        <strong id="fileSize">—</strong>
+        <div id="filename" class="meta">No backup in this session</div>
+      </div>
+      <div>
+        <div class="label" data-icon="copy">Isolated test copy</div>
+        <strong id="health">—</strong>
+        <div id="target" class="meta">Waiting for connection</div>
+      </div>
+    </section>
+    <div class="columns">
+      <section class="panel verification">
+        <div class="section-title line">
+          <h2>Data verification</h2>
+          <span id="count" class="tag">Waiting</span>
+        </div>
+        <table aria-label="Source and test copy comparison">
+          <thead><tr><th>Table</th><th>Source rows</th><th>Copy rows</th><th>SHA-256</th><th>Definition</th></tr></thead>
+          <tbody id="tables"></tbody>
+        </table>
+        <div id="checks"></div>
+      </section>
+      <section class="panel failures">
+        <div class="section-title"><h2>Simulate a failure</h2><p id="tip">Restore a copy first to enable simulations.</p></div>
+        <div id="faults">
+          <button data-action="delete" data-icon="delete" disabled><span>Delete a record<small>Remove order detail #1</small></span></button>
+          <button data-action="update" data-icon="edit" disabled><span>Change an order total<small>Add 1.00 to order #1</small></span></button>
+          <button data-action="table" data-icon="table" disabled><span>Drop a table<small>Remove order_details</small></span></button>
+          <button data-action="database" data-icon="drop" disabled><span>Drop the database<small>Remove the entire test copy</small></span></button>
+        </div>
+      </section>
+    </div>
+    <div class="line foot"><span data-icon="shield">Simulations only affect the test copy.</span><a href="#activity">View activity and timings <span aria-hidden="true">→</span></a></div>
+  </div>
+  <div id="pitr" hidden>
+    <section class="panel exercise">
+      <div class="line"><h2>Stock history for book #1</h2><span class="tag" id="replayState">Waiting</span></div>
+      <p id="explanation">A delivery adds five books. A second update mistakenly resets stock to zero. Recover the delivery and exclude the bad update.</p>
+      <ol id="timeline"></ol>
+      <div id="positions"></div>
+    </section>
+    <section class="panel exercise">
+      <h2>Choosing the recovery point</h2>
+      <p>A full restore returns inventory to the time of the dump. MySQL’s binary log lets us replay committed changes up to the start of the incorrect transaction.</p>
+      <p id="range">The demo uses a separate temporary schema. Your test copy stays unchanged.</p>
+    </section>
+  </div>
+  <div id="activity" hidden>
+    <section class="panel exercise"><h2>Average duration</h2><p>Completed backups and restores, excluding verification time.</p><div id="chart"></div></section>
+    <section class="panel history">
+      <div class="section-title line"><h2>Activity history</h2><span id="runsTotal" class="tag"></span></div>
+      <table aria-label="Activity history">
+        <thead><tr><th>Time (UTC)</th><th>Operation</th><th>Duration</th><th>Dump size</th><th>Result</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+      <p id="empty">No operations yet. Start with a full backup in the recovery lab.</p>
+    </section>
+  </div>
+</main>
+<dialog id="prompt" aria-labelledby="question" aria-describedby="detail">
+  <form method="dialog">
+    <h2 id="question"></h2>
+    <p id="detail"></p>
+    <pre id="sql" dir="ltr"></pre>
+    <div class="actions">
+      <button value="cancel" autofocus id="cancel">Cancel</button>
+      <button value="yes" id="yes"></button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
