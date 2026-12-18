@@ -124,7 +124,7 @@ Example full logical backup (shell command, not SQL):
 mysqldump -u root -p --single-transaction --no-tablespaces bookstore_db > bookstore_backup.sql
 ```
 
-Check the exit status and dump contents before marking the backup successful. Keep generated backup files outside Git. Test restore behavior before the demonstration. A full backup restores the state at backup time; changes after that point require additional recovery mechanisms such as binary logs. Point-in-time recovery is optional, not a completed feature.
+Check the exit status and dump contents before marking the backup successful. Keep generated backup files outside Git. Test restore behavior before the demonstration. A full backup restores the state at backup time. The private demo also demonstrates point-in-time recovery using MySQL binary log positions.
 
 **Integration contract:** Backup and recovery modules should accept configurable host, port, user, database, and backup path; report success/failure, elapsed time, and a useful error without exposing credentials. The backup module also returns file size. Agree on the exact return format and endpoint names before writing integration code.
 
@@ -200,4 +200,8 @@ Include the ERD, actual execution screenshots, failure and recovery evidence, ve
 
 - Database schema, synthetic data and baseline row-count verification: implemented.
 - Integrity-check SQL and editable ERD: available; verify integrity results locally.
-- Backup, recovery, administration interface, final integrated tests and report: planned/in progress, to be completed by the responsible members.
+- The recovery branch integrates Member 2's backup service and Member 4's dashboard. Member 3's English chapters, trial data and screenshots are under docs. Final report assembly remains a group task.
+
+## 13. Run the integrated recovery lab
+
+For an isolated Windows demonstration use **Demo.bat** with Python and the MySQL 8.4 tools. It initializes the schema and seed automatically. Use **Demo.bat --check** for four failure and recovery trials plus point-in-time recovery. For a pre-seeded local lab, use the existing backend launcher. See the [recovery guide](recovery/README.md) for setup, API compatibility, test commands and limitations.

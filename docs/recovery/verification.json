@@ -1,0 +1,326 @@
+{
+  "version": "8.4.13",
+  "source": "bookstore_db",
+  "target": "bookstore_test_d8bc055961",
+  "sha256": "c021efb3f26a6358419cb9bc43a18c9121981aee65a6de06fefafe4d953c57db",
+  "dump_bytes": 2892410,
+  "backup_seconds": 0.113,
+  "baseline": {
+    "tables": {
+      "categories": {
+        "rows": 5,
+        "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+        "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      },
+      "books": {
+        "rows": 5000,
+        "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+        "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      },
+      "customers": {
+        "rows": 10000,
+        "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+        "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      },
+      "orders": {
+        "rows": 20000,
+        "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+        "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      },
+      "order_details": {
+        "rows": 40000,
+        "sha": "1790d783529b6ee16ff3e30adb4ccd4975ab374dee669aaf74fcca8a8b2b3af7",
+        "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+      }
+    },
+    "checks": [
+      0,
+      0
+    ],
+    "example": {
+      "order_total": "313352.00",
+      "detail_exists": true
+    }
+  },
+  "incidents": {
+    "delete": {
+      "damaged": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "order_details": {
+            "rows": 39999,
+            "sha": "330c75288d7556495f468c99def945e8719957d8cd7fcb2f9fba7075c7d7939a",
+            "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": [
+          1,
+          0
+        ],
+        "example": {
+          "order_total": "313352.00",
+          "detail_exists": false
+        }
+      },
+      "recovered": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "order_details": {
+            "rows": 40000,
+            "sha": "1790d783529b6ee16ff3e30adb4ccd4975ab374dee669aaf74fcca8a8b2b3af7",
+            "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": [
+          0,
+          0
+        ],
+        "example": {
+          "order_total": "313352.00",
+          "detail_exists": true
+        }
+      },
+      "restore_ms": 1048.02
+    },
+    "update": {
+      "damaged": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b33e4c05c8d4a423dae14798eba47b61eb363cb630c60d362305f4ef5e89f8a0",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "order_details": {
+            "rows": 40000,
+            "sha": "1790d783529b6ee16ff3e30adb4ccd4975ab374dee669aaf74fcca8a8b2b3af7",
+            "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": [
+          1,
+          0
+        ],
+        "example": {
+          "order_total": "313353.00",
+          "detail_exists": true
+        }
+      },
+      "recovered": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "order_details": {
+            "rows": 40000,
+            "sha": "1790d783529b6ee16ff3e30adb4ccd4975ab374dee669aaf74fcca8a8b2b3af7",
+            "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": [
+          0,
+          0
+        ],
+        "example": {
+          "order_total": "313352.00",
+          "detail_exists": true
+        }
+      },
+      "restore_ms": 1113.23
+    },
+    "table": {
+      "damaged": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": null,
+        "example": {}
+      },
+      "recovered": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "order_details": {
+            "rows": 40000,
+            "sha": "1790d783529b6ee16ff3e30adb4ccd4975ab374dee669aaf74fcca8a8b2b3af7",
+            "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": [
+          0,
+          0
+        ],
+        "example": {
+          "order_total": "313352.00",
+          "detail_exists": true
+        }
+      },
+      "restore_ms": 1203.03
+    },
+    "database": {
+      "damaged": {
+        "tables": {},
+        "checks": null,
+        "example": {}
+      },
+      "recovered": {
+        "tables": {
+          "categories": {
+            "rows": 5,
+            "sha": "c1bb28e2e4dae7ab2e82dcd8412581c9e8e32bac21fbe55e85699a848a35e231",
+            "ddl": "CREATE TABLE `categories` (\n  `category_id` int NOT NULL,\n  `category_name` varchar(100) NOT NULL,\n  PRIMARY KEY (`category_id`),\n  UNIQUE KEY `category_name` (`category_name`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "books": {
+            "rows": 5000,
+            "sha": "6f364042cc69c56e0344172d5f9623c521acc71fc730d716e3b468627ff9b41f",
+            "ddl": "CREATE TABLE `books` (\n  `book_id` int NOT NULL,\n  `category_id` int NOT NULL,\n  `title` varchar(200) NOT NULL,\n  `price` decimal(12,2) NOT NULL,\n  `stock` int NOT NULL,\n  PRIMARY KEY (`book_id`),\n  KEY `category_id` (`category_id`),\n  CONSTRAINT `books_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`),\n  CONSTRAINT `books_chk_1` CHECK ((`price` >= 0)),\n  CONSTRAINT `books_chk_2` CHECK ((`stock` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "customers": {
+            "rows": 10000,
+            "sha": "c93f74bad53bd145a035020a3b6fb54038fa289c4213e162d62ecdf60cb89423",
+            "ddl": "CREATE TABLE `customers` (\n  `customer_id` int NOT NULL,\n  `full_name` varchar(100) NOT NULL,\n  `email` varchar(150) NOT NULL,\n  `phone` varchar(20) DEFAULT NULL,\n  PRIMARY KEY (`customer_id`),\n  UNIQUE KEY `email` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "orders": {
+            "rows": 20000,
+            "sha": "b683f7fab9d806849c497c0eb08f401b6e87686906d970df9f8b0872209bd471",
+            "ddl": "CREATE TABLE `orders` (\n  `order_id` int NOT NULL,\n  `customer_id` int NOT NULL,\n  `order_date` datetime NOT NULL,\n  `total_amount` decimal(14,2) NOT NULL DEFAULT '0.00',\n  PRIMARY KEY (`order_id`),\n  KEY `customer_id` (`customer_id`),\n  CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`),\n  CONSTRAINT `orders_chk_1` CHECK ((`total_amount` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          },
+          "order_details": {
+            "rows": 40000,
+            "sha": "1790d783529b6ee16ff3e30adb4ccd4975ab374dee669aaf74fcca8a8b2b3af7",
+            "ddl": "CREATE TABLE `order_details` (\n  `detail_id` int NOT NULL,\n  `order_id` int NOT NULL,\n  `book_id` int NOT NULL,\n  `quantity` int NOT NULL,\n  `unit_price` decimal(12,2) NOT NULL,\n  PRIMARY KEY (`detail_id`),\n  UNIQUE KEY `order_id` (`order_id`,`book_id`),\n  KEY `book_id` (`book_id`),\n  CONSTRAINT `order_details_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`),\n  CONSTRAINT `order_details_ibfk_2` FOREIGN KEY (`book_id`) REFERENCES `books` (`book_id`),\n  CONSTRAINT `order_details_chk_1` CHECK ((`quantity` > 0)),\n  CONSTRAINT `order_details_chk_2` CHECK ((`unit_price` >= 0))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+          }
+        },
+        "checks": [
+          0,
+          0
+        ],
+        "example": {
+          "order_total": "313352.00",
+          "detail_exists": true
+        }
+      },
+      "restore_ms": 1377.13
+    }
+  },
+  "pitr": {
+    "log": "booklog.000002",
+    "start": 158,
+    "stop": 550,
+    "end": 942,
+    "original": 21,
+    "valid": 26,
+    "damaged": 0,
+    "full": 21,
+    "recovered": 26,
+    "restore_ms": 1316.23,
+    "replay_ms": 39.47,
+    "verified": true
+  }
+}

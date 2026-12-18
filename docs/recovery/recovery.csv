@@ -1,0 +1,5 @@
+case,tables_left,rows_left,wrong_totals,orphans,restore_ms,verified_tables,recovered_rows,source_unchanged
+delete,5,75004,1,0,1048.02,5,75005,True
+update,5,75005,1,0,1113.23,5,75005,True
+table,4,35005,NA,NA,1203.03,5,75005,True
+database,0,0,NA,NA,1377.13,5,75005,True
