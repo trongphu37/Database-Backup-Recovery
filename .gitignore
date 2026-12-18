@@ -8,3 +8,7 @@ __pycache__/
 backups/
 *.log
 ~$*
+# Local presentation notes and offline packages
+docs/Huong_dan_demo_TV3.md
+Huong_dan_demo*.docx
+Bookstore-TV3*.zip
