@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookstore | Recovery lab</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/script.js"></script>
+</head>
+<body>
+<header><div><strong>Bookstore</strong> / Recovery lab <span id="version">MySQL</span></div></header>
+<main>
+<div class="line"><h1>Database recovery</h1><button data-action="status">Refresh</button></div>
+<p id="message" role="status">Reading bookstore_db…</p>
+<section class="line">
+<div><small>READ-ONLY SOURCE</small><h2>bookstore_db</h2><div id="total"></div></div>
+<div><small>ISOLATED TEST COPY</small><h2 id="target">Waiting</h2><div id="health"></div></div>
+<div><button data-action="backup">Full backup</button> <button class="teal" data-action="restore">Restore copy</button></div>
+</section>
+<section>
+<h2>Data verification</h2>
+<table><thead><tr><th>Table</th><th>Source rows</th><th>Copy rows</th><th>SHA-256</th><th>Definition</th></tr></thead><tbody id="tables"></tbody></table>
+<p id="checks"></p>
+<hr>
+<h3>Simulate a failure</h3>
+<p>Only the test copy changes. Restore the copy after each failure.</p>
+<div id="faults">
+<button data-action="delete">Delete detail #1</button>
+<button data-action="update">Change order total</button>
+<button data-action="table">Drop detail table</button>
+<button data-action="database">Drop test database</button>
+</div></section>
+<div class="grid">
+<section><h2>Performance</h2><p>Mean duration of completed operations</p><div id="chart"></div></section>
+<section><div class="line"><h2>Activity history</h2><a id="export" href="/history.csv">Export CSV</a></div>
+<div class="scroll"><table><thead><tr><th>UTC</th><th>Action</th><th>ms</th><th>Dump bytes</th><th>Process</th></tr></thead><tbody id="runs"></tbody></table></div></section>
+</div>
+</main></body></html>
