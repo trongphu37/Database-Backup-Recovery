@@ -1,0 +1,156 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="bookstore-erd" name="Bookstore ERD">
+    <mxGraphModel dx="820" dy="845" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="845" background="#0A0F18" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="categories" value="" style="group;html=1;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="25" width="320" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_body" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#101722;strokeColor=#71839B;strokeWidth=2;" vertex="1" parent="categories">
+          <mxGeometry x="0" y="0" width="320" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_title" value="categories" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#203653;strokeColor=none;fontColor=#F5F7FA;fontSize=26;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="categories">
+          <mxGeometry x="2" y="2" width="316" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_field0" value="PK  category_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="categories">
+          <mxGeometry x="18" y="64" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="categories_field1" value="category_name" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="categories">
+          <mxGeometry x="18" y="102" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="customers" value="" style="group;html=1;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="445" y="25" width="320" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_body" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#101722;strokeColor=#71839B;strokeWidth=2;" vertex="1" parent="customers">
+          <mxGeometry x="0" y="0" width="320" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_title" value="customers" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#203653;strokeColor=none;fontColor=#F5F7FA;fontSize=26;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="customers">
+          <mxGeometry x="2" y="2" width="316" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_field0" value="PK  customer_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="customers">
+          <mxGeometry x="18" y="64" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_field1" value="full_name" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="customers">
+          <mxGeometry x="18" y="102" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_field2" value="email" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="customers">
+          <mxGeometry x="18" y="140" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="customers_field3" value="phone" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="customers">
+          <mxGeometry x="18" y="178" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="books" value="" style="group;html=1;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="250" width="320" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="books_body" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#101722;strokeColor=#71839B;strokeWidth=2;" vertex="1" parent="books">
+          <mxGeometry x="0" y="0" width="320" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="books_title" value="books" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#203653;strokeColor=none;fontColor=#F5F7FA;fontSize=26;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="books">
+          <mxGeometry x="2" y="2" width="316" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="books_field0" value="PK  book_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="books">
+          <mxGeometry x="18" y="64" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="books_field1" value="FK  category_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="books">
+          <mxGeometry x="18" y="102" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="books_field2" value="title" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="books">
+          <mxGeometry x="18" y="140" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="books_field3" value="price" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="books">
+          <mxGeometry x="18" y="178" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="books_field4" value="stock" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="books">
+          <mxGeometry x="18" y="216" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="orders" value="" style="group;html=1;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="445" y="330" width="320" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_body" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#101722;strokeColor=#71839B;strokeWidth=2;" vertex="1" parent="orders">
+          <mxGeometry x="0" y="0" width="320" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_title" value="orders" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#203653;strokeColor=none;fontColor=#F5F7FA;fontSize=26;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="orders">
+          <mxGeometry x="2" y="2" width="316" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_field0" value="PK  order_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="orders">
+          <mxGeometry x="18" y="64" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_field1" value="FK  customer_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="orders">
+          <mxGeometry x="18" y="102" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_field2" value="order_date" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="orders">
+          <mxGeometry x="18" y="140" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="orders_field3" value="total_amount" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="orders">
+          <mxGeometry x="18" y="178" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details" value="" style="group;html=1;connectable=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="563" width="320" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_body" value="" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#101722;strokeColor=#71839B;strokeWidth=2;" vertex="1" parent="order_details">
+          <mxGeometry x="0" y="0" width="320" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_title" value="order_details" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#203653;strokeColor=none;fontColor=#F5F7FA;fontSize=26;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="order_details">
+          <mxGeometry x="2" y="2" width="316" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_field0" value="PK  detail_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="order_details">
+          <mxGeometry x="18" y="64" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_field1" value="FK  order_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="order_details">
+          <mxGeometry x="18" y="102" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_field2" value="FK  book_id" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="order_details">
+          <mxGeometry x="18" y="140" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_field3" value="quantity" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="order_details">
+          <mxGeometry x="18" y="178" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="order_details_field4" value="unit_price" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;overflow=hidden;fontColor=#F5F7FA;fontSize=23;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="order_details">
+          <mxGeometry x="18" y="216" width="284" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#7B91AB;strokeWidth=2.5;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="categories" target="books">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label0_0" value="1" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="220" y="170" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="label0_1" value="N" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="220" y="222" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#7B91AB;strokeWidth=2.5;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="customers" target="orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label1_0" value="1" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="620" y="247" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="label1_1" value="N" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="620" y="302" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#7B91AB;strokeWidth=2.5;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="books" target="order_details">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label2_0" value="1" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="220" y="505" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="label2_1" value="N" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="220" y="533" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" style="edgeStyle=segmentEdgeStyle;rounded=0;html=1;strokeColor=#7B91AB;strokeWidth=2.5;endArrow=none;startArrow=none;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="orders" target="order_details">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="605" y="689" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label3_0" value="1" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="620" y="550" width="26" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="label3_1" value="N" style="text;html=1;fontSize=22;fontColor=#F5F7FA;align=left;verticalAlign=middle;spacing=0;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="378" y="659" width="26" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
