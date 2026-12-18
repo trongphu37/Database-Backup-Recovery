@@ -9,7 +9,12 @@ failure → Restore copy**. The Point-in-time page runs a separate log replay.
 **Demo.bat --check** repeats the experiments without the browser. The Windows
 demo runs in the background. Double-click **Stop_Demo.bat** to stop it.
 
-![Verified bookstore recovery](docs/recovery/restored.png)
+![Verified bookstore recovery in dark mode](docs/recovery/verified-dark.png)
+
+Switch between light, dark and system appearance in the header. After a restore,
+select **Compare restore** to see how the row counts, order total and integrity
+checks changed. **Activity** filters operations and reopens comparisons saved
+by this browser.
 
 - [Full project notes, schema and team responsibilities](README%20%281%29.md)
 - [Backup service](backup/README.md)

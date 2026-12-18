@@ -16,6 +16,20 @@ thay đổi dữ liệu. Sau khi khởi động một phiên mới, bấm Full b
 vào bản sao bookstore_test_… rồi so sánh với dữ liệu gốc. Mỗi lần chỉ chọn một
 lỗi. Chờ trạng thái **Verified** trước khi chuyển sang lỗi tiếp theo.
 
+## Chế độ sáng tối và so sánh kết quả
+
+- Góc phải phía trên có ba biểu tượng. Mặt trời chọn giao diện sáng, mặt trăng
+  chọn giao diện tối, màn hình dùng cài đặt của hệ điều hành. Trình duyệt ghi
+  nhớ lựa chọn này.
+- Sau khi chạy **Restore copy**, bấm **Compare restore** dưới bảng kiểm tra.
+  Cột **Before** là dữ liệu trên màn hình trước khi bấm phục hồi. Cột **After**
+  cho biết kết quả đã kiểm chứng. Các dòng thay đổi được tô màu và in đậm.
+- Vào **Activity**, lọc **Restores** rồi bấm **Compare** ở lần cần xem.
+  Trình duyệt lưu tối đa 25 bản so sánh. Các lần phục hồi trước khi cập nhật,
+  trên thiết bị khác hoặc không có đủ dữ liệu sẽ không có nút này. Có thể
+  lọc riêng các lần sao lưu, mô phỏng, PITR hoặc thao tác thất bại.
+  **Export CSV** luôn xuất toàn bộ lịch sử.
+
 ## Trình tự demo khoảng 4 phút
 
 1. **Giới thiệu.** Chỉ vào nguồn có 75.005 dòng và 5 bảng. Bấm Full backup rồi

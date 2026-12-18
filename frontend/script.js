@@ -2,6 +2,9 @@
 const el = id => document.getElementById(id);
 const controls = [...document.querySelectorAll("[data-action]")];
 const icons = {
+  sun: "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
+  moon: "M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z",
+  screen: "M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM12 17v4m-4 0h8",
   refresh: "M20 11a8 8 0 1 0-2 6M20 4v7h-7",
   backup: "M4 4h16v5H4zM5 9v11h14V9M10 13h4",
   restore: "M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7M12 7v5l3 2",
@@ -119,19 +122,110 @@ function verification(s) {
   } else checks.textContent = pending ? "Restore a copy to compare data and table definitions." :
     "Integrity checks paused until all five tables are restored.";
 }
+const comparisonKey = "bookstore.restores.v1";
+function readComparisons() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(comparisonKey));
+    if (Array.isArray(saved)) return saved.filter(item => item?.id && item.before && item.after);
+  } catch { /* A private browsing session can still use the in-memory results. */ }
+  return [];
+}
+let comparisons = readComparisons();
+const runId = r => JSON.stringify([r.utc, r.action, r.file, r.ms, r.status]);
+
+function measurements(s) {
+  const tables = Object.entries(s.base.tables);
+  const matched = tables.filter(([name, base]) => {
+    const t = s.copy.tables[name];
+    return t && t.sha === base.sha && t.ddl === base.ddl && t.rows === base.rows;
+  }).length;
+  return {
+    rows: rows(s.copy),
+    matched: matched + " of " + tables.length,
+    wrong: s.copy.checks?.[0],
+    orphans: s.copy.checks?.[1],
+    total: s.copy.example.order_total,
+    details: s.copy.tables.order_details?.rows
+  };
+}
+
+function captureRestore(before, after) {
+  const run = after.history.at(-1);
+  // Never pair a stale tab's readings with another session or an intervening operation.
+  if (!before || !after.match || before.target !== after.target || before.snapshot !== after.snapshot ||
+      after.history.length !== before.history.length + 1 || run?.action !== "restore" ||
+      run.file !== after.snapshot || run.status !== "completed") return;
+  const entry = {
+    id: runId(run), target: after.target,
+    label: actions[before.incident] || (before.match ? "Restore verified copy" : "Initial restore"),
+    before: measurements(before), after: measurements(after)
+  };
+  comparisons = [entry, ...comparisons.filter(c => c.id !== entry.id)].slice(0,25);
+  try { localStorage.setItem(comparisonKey, JSON.stringify(comparisons)); } catch { /* Tab only. */ }
+}
+
+function compare(entry, run) {
+  el("compareInfo").textContent = entry.label + " · " + duration(run.ms) + " · " +
+    run.utc.slice(0,19).replace("T"," ") + " UTC";
+  el("compareFile").textContent = entry.target + " · " + run.file;
+  const metrics = el("metrics");
+  metrics.replaceChildren();
+  const names = {rows:"Total rows", matched:"Matching tables", details:"Order details",
+    total:"Order #1 total", wrong:"Incorrect totals", orphans:"Orphan details"};
+  const show = (value,key) => {
+    if (value == null) return "Unavailable";
+    if (key === "matched") return value;
+    if (key === "total") return Number(value).toLocaleString("en-US",{minimumFractionDigits:2});
+    return format(value);
+  };
+  for (const [key,name] of Object.entries(names)) {
+    const tr = metrics.insertRow();
+    if (entry.before[key] !== entry.after[key]) tr.className = "improved";
+    cell(tr,"Measure",name);
+    cell(tr,"Before",show(entry.before[key],key));
+    cell(tr,"After",show(entry.after[key],key));
+  }
+  el("comparison").showModal();
+}
+
 function activity(s) {
   const list = el("runs");
   list.replaceChildren();
-  el("runsTotal").textContent = format(s.history.length) + " operations";
-  el("empty").hidden = !!s.history.length;
-  for (const r of [...s.history].reverse()) {
+  const filter = el("filter").value;
+  const filtered = s.history.filter(r => {
+    if (filter === "failed") return r.status === "failed";
+    if (filter === "simulation") return ["delete","update","table","database"].includes(r.action);
+    return filter === "all" || r.action === filter;
+  });
+  el("runsTotal").textContent = format(filtered.length) + " of " + format(s.history.length);
+  el("empty").hidden = !!filtered.length;
+  el("empty").textContent = s.history.length ? "No matching operations. Try another filter." :
+    "No operations yet. Start with a full backup in the recovery lab.";
+  const saved = new Map(comparisons.map(item => [item.id,item]));
+  for (const r of filtered.reverse()) {
     const tr = list.insertRow();
     cell(tr,"Time (UTC)",r.utc.slice(0,19).replace("T"," "));
-    cell(tr,"Operation",actions[r.action] || r.action);
+    const op = document.createElement("div");
+    op.className = "operation";
+    op.append(actions[r.action] || r.action);
+    const entry = saved.get(runId(r));
+    if (entry) {
+      const link = document.createElement("button");
+      link.className = "link";
+      link.textContent = "Compare";
+      link.setAttribute("aria-label","Compare restore at " + r.utc);
+      link.onclick = () => compare(entry,r);
+      op.append(link);
+    }
+    cell(tr,"Operation",op);
     cell(tr,"Duration",duration(r.ms));
     cell(tr,"Dump size",Number(r.bytes) ? format(r.bytes)+" B" : "—");
     cell(tr,"Result",badge(r.status,r.status==="completed" ? "good" : "bad"));
   }
+  const last = s.history.findLast(r => r.action === "restore" && r.file === s.snapshot);
+  const entry = last && saved.get(runId(last));
+  el("compare").hidden = !s.match || !entry || entry.target !== s.target;
+  el("compare").onclick = entry ? () => compare(entry,last) : null;
   const means = ["backup","restore"].map(action => {
     const runs = s.history.filter(r => r.status === "completed" && r.action === action);
     return {action,n:runs.length,mean:runs.reduce((v,r)=>v+Number(r.ms),0)/(runs.length||1)};
@@ -230,6 +324,7 @@ async function run(action, retries = 6) {
     if (!response.headers.get("Content-Type")?.includes("application/json")) throw Error("Invalid server response.");
     const result = await response.json();
     if (!response.ok) throw Error(result.error || "Operation failed.");
+    if (action === "restore") captureRestore(state, result);
     render(result);
     state = result;
   } catch (e) {
@@ -252,5 +347,12 @@ async function run(action, retries = 6) {
   }
 }
 controls.forEach(b=>b.onclick=()=>ask(b.dataset.action));
+el("filter").onchange = () => { if (state) activity(state); };
+window.addEventListener("storage", e => {
+  if (e.key === comparisonKey || e.key === null) {
+    comparisons = readComparisons();
+    if (state) activity(state);
+  }
+});
 window.addEventListener("hashchange",()=>{ui(); window.scrollTo(0,0);});
 run("status");

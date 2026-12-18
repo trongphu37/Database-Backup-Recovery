@@ -64,6 +64,16 @@ the private server. The dashboard accepts only backups from the current process.
 Restarting creates a new target. Previous copies on persistent servers remain
 for manual inspection.
 
+### Browser preferences and comparisons
+
+The header switches between light, dark and system mode. The browser stores
+the choice and up to 25 verified before/after summaries locally. A comparison
+uses the last displayed readings and the restore response. It is skipped if
+the session, dump or history no longer lines up. With storage disabled, results
+last only for the open tab. Earlier server records remain visible in Activity
+without comparison data. The history filter leaves CSV exports and averages
+unchanged.
+
 For a previous Member 2 file, use a digest recorded when the dump was trusted.
 Dashboard backups have a companion .sql.sha256 file. Protect a copy independently.
 
@@ -85,6 +95,12 @@ Run **Demo.bat --check** to repeat the complete experiment on fresh disposable
 copies. Results go to backups/demo/trial_*/recovery.csv and verification.json.
 Run **python -m unittest discover -s testing** for offline guards. The existing
 testing/performance_test.py works with a configured local server.
+
+For optional browser tests, install Playwright in the project environment with
+**python -m pip install playwright** and have Chrome installed. With MYSQL_BIN_DIR
+set to the MySQL 8.4 bin directory, run **python -m testing.browser_demo** from
+the repository root. Requests go to a Flask test client using a separate private
+database. The test never sends operations to a running dashboard.
 
 - recovery/service.py verifies the dump, restricts the target, injects faults and
   checks restored data. recovery/experiment.py runs measurements and log replay.

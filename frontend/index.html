@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Bookstore · MySQL recovery lab</title>
   <link rel="icon" href="/assets/mark.svg">
+  <script src="/assets/theme.js"></script>
   <link rel="stylesheet" href="/assets/style.css">
   <script defer src="/assets/script.js"></script>
 </head>
@@ -18,6 +19,11 @@
       <a href="#activity">Activity</a>
     </nav>
     <span id="version">Connecting…</span>
+    <div class="theme" role="radiogroup" aria-label="Color theme">
+      <label title="Light theme"><input type="radio" name="theme" value="light" aria-label="Light"><span data-icon="sun"></span></label>
+      <label title="Dark theme"><input type="radio" name="theme" value="dark" aria-label="Dark"><span data-icon="moon"></span></label>
+      <label title="Use system theme"><input type="radio" name="theme" value="system" aria-label="System"><span data-icon="screen"></span></label>
+    </div>
   </div>
 </header>
 <main class="wrap">
@@ -59,7 +65,10 @@
           <thead><tr><th>Table</th><th>Source rows</th><th>Copy rows</th><th>SHA-256</th><th>Definition</th></tr></thead>
           <tbody id="tables"></tbody>
         </table>
-        <div id="checks"></div>
+        <div class="verification-footer">
+          <div id="checks"></div>
+          <button id="compare" class="link" hidden>Compare restore</button>
+        </div>
       </section>
       <section class="panel failures">
         <div class="section-title"><h2>Simulate a failure</h2><p id="tip">Restore a copy first to enable simulations.</p></div>
@@ -89,7 +98,23 @@
   <div id="activity" hidden>
     <section class="panel exercise"><h2>Average duration</h2><p>Completed backups and restores, excluding verification time.</p><div id="chart"></div></section>
     <section class="panel history">
-      <div class="section-title line"><h2>Activity history</h2><span id="runsTotal" class="tag"></span></div>
+      <div class="section-title">
+        <div class="line">
+          <h2>Activity history</h2>
+          <div class="actions">
+            <span id="runsTotal" class="tag" role="status"></span>
+            <select id="filter" aria-label="Filter activity">
+              <option value="all">All operations</option>
+              <option value="backup">Full backups</option>
+              <option value="restore">Restores</option>
+              <option value="simulation">Failure simulations</option>
+              <option value="pitr">Point-in-time</option>
+              <option value="failed">Failed operations</option>
+            </select>
+          </div>
+        </div>
+        <p class="history-note">Compare the last 25 restores captured in this browser. CSV exports include all operations.</p>
+      </div>
       <table aria-label="Activity history">
         <thead><tr><th>Time (UTC)</th><th>Operation</th><th>Duration</th><th>Dump size</th><th>Result</th></tr></thead>
         <tbody id="runs"></tbody>
@@ -98,6 +123,18 @@
     </section>
   </div>
 </main>
+<dialog id="comparison" aria-labelledby="compareTitle">
+  <form method="dialog">
+    <div class="line"><h2 id="compareTitle">Recovery comparison</h2><span class="tag good">Verified</span></div>
+    <p id="compareInfo"></p>
+    <table aria-label="Before and after restore">
+      <thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead>
+      <tbody id="metrics"></tbody>
+    </table>
+    <p id="compareFile"></p>
+    <div class="actions"><button class="primary" autofocus>Close</button></div>
+  </form>
+</dialog>
 <dialog id="prompt" aria-labelledby="question" aria-describedby="detail">
   <form method="dialog">
     <h2 id="question"></h2>
