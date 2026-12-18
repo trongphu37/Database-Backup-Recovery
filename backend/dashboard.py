@@ -1,12 +1,9 @@
 """Single-operator MySQL lab. Only a server-generated copy can be changed."""
 import csv
 import getpass
-import hashlib
-import json
 import os
-import re
-import secrets
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,145 +13,104 @@ import pymysql
 from flask import Flask, abort, jsonify, request, send_file
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE = ROOT / "backups" / "ui"
-STORE.mkdir(parents=True, exist_ok=True)
-LOG = STORE / "history.csv"
-BASE = "bookstore_db"
-TARGET = "bookstore_test_" + secrets.token_hex(5)
-EXPECTED = dict(categories=5, books=5000, customers=10000, orders=20000, order_details=40000)
-FAILURES = {
-    "delete": "DELETE FROM order_details WHERE detail_id=1",
-    "update": "UPDATE orders SET total_amount=total_amount+1 WHERE order_id=1",
-    "table": "DROP TABLE order_details",
-    "database": "DROP DATABASE " + TARGET,
-}
+sys.path.insert(0, str(ROOT))
+from backup.backup_service import BackupConfig, load_config
+from recovery.experiment import point_in_time
+from recovery.service import (FAILURES, RecoveryLab, backup, connect,
+                              inspect_db, require, verify_base)
+
 app = Flask(__name__, static_folder=str(ROOT / "frontend"), static_url_path="/assets")
 app.config["TRUSTED_HOSTS"] = ["127.0.0.1"]
+app.json.sort_keys = False
 lock = Lock()
-snapshot = None
-owned = False
-password = os.environ.get("DB_PASSWORD")
 
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
+def configure(config, data_dir=None):
+    global cfg, lab, password, BASE, TARGET, STORE, LOG, snapshot, private_dir, incident, replay
+    require(config.db_host in {"127.0.0.1", "localhost"}, "The dashboard requires local MySQL.")
+    cfg = config
+    cfg.db_host = "127.0.0.1"
+    lab = RecoveryLab(cfg)
+    password = cfg.db_password or os.getenv("DB_PASSWORD")
+    BASE, TARGET = cfg.db_name, lab.target
+    STORE = cfg.backup_dir / "ui"
+    STORE.mkdir(parents=True, exist_ok=True)
+    LOG = STORE / "history.csv"
+    private_dir = data_dir
+    snapshot = incident = replay = None
 
 
-def connect():
-    return pymysql.connect(host="127.0.0.1", port=int(os.getenv("DB_PORT", "3306")),
-                           user=os.getenv("DB_USER", "root"), password=password or "",
-                           autocommit=True, connect_timeout=5)
-
-
-def inspect_db(cur, schema):
-    cur.execute("SELECT table_name FROM information_schema.tables WHERE table_schema=%s", (schema,))
-    tables = {row[0] for row in cur}
-    require(tables <= EXPECTED.keys(), "Unexpected table in lab schema.")
-    result = {}
-    for name in EXPECTED:
-        if name not in tables:
-            continue
-        cur.execute(f"SHOW CREATE TABLE {schema}.{name}")
-        ddl = cur.fetchone()[1]
-        cur.execute(f"SELECT * FROM {schema}.{name} ORDER BY 1")
-        digest = hashlib.sha256()
-        for row in cur:
-            digest.update(json.dumps(row, default=str).encode() + b"\n")
-        result[name] = dict(rows=cur.rowcount, sha=digest.hexdigest(), ddl=ddl)
-    checks = None
-    if tables == EXPECTED.keys():
-        cur.execute(f"USE {schema}")
-        checks = []
-        for statement in (ROOT / "integrity_check.sql").read_text().split(";"):
-            if statement.strip().upper().startswith("SELECT"):
-                cur.execute(statement)
-                checks.append(cur.fetchone()[0])
-    return dict(tables=result, checks=checks)
-
-
-def client(conn, program, flags, **streams):
-    args = [program, "--no-defaults", "--protocol=TCP", "--host=127.0.0.1",
-            f"--port={conn.port}", "--user=" + os.getenv("DB_USER", "root"), *flags]
-    env = dict(os.environ, MYSQL_PWD=password or "")
-    subprocess.run(args, check=True, timeout=180, env=env,
-                   stderr=subprocess.PIPE, **streams)
-
-
-def backup(conn, path):
-    with path.open("xb") as out:
-        client(conn, "mysqldump", ["--single-transaction", "--no-tablespaces",
-               "--set-gtid-purged=OFF", "--skip-triggers", "--skip-add-drop-table",
-               "--skip-add-locks", BASE], stdout=out)
-    data = path.read_bytes()
-    require(b"INSERT INTO" in data and not re.search(
-        rb"(?im)^\s*(?:/\*!\d*\s*)?(?:USE\s|(?:CREATE|DROP|ALTER)\s+DATABASE\b)", data),
-        "Invalid or schema-selecting dump.")
-    return hashlib.sha256(data).hexdigest()
+# Direct launch and the existing CLI benchmark use the team's local configuration.
+# The demo imports the package and injects its private settings before serving.
+configure(load_config() if __name__ in ("__main__", "dashboard") else BackupConfig())
 
 
 def restore(conn, cur, path, digest):
-    global owned
-    data = path.read_bytes()
-    require(hashlib.sha256(data).hexdigest() == digest, "Dump checksum changed.")
-    if owned:
-        cur.execute("DROP DATABASE IF EXISTS " + TARGET)
-    cur.execute("CREATE DATABASE " + TARGET)
-    owned = True
-    client(conn, "mysql", ["--binary-mode", TARGET], input=data, stdout=subprocess.DEVNULL)
+    """Keep the original dashboard interface for existing guard tests and callers."""
+    require(snapshot and (snapshot.path, snapshot.sha) == (path, digest),
+            "Select the active session backup.")
+    return lab.restore(cur, snapshot, TARGET)
 
 
 def history():
     if not LOG.exists():
         return []
-    with LOG.open(newline="") as stream:
+    with LOG.open(newline="", encoding="utf-8") as stream:
         return list(csv.DictReader(stream))
 
 
-def record(action, start, path, status):
+def record(action, ms, path, status):
     fields = ["utc", "action", "ms", "bytes", "file", "status"]
-    with LOG.open("a", newline="") as stream:
+    with LOG.open("a", newline="", encoding="utf-8") as stream:
         writer = csv.writer(stream)
         if stream.tell() == 0:
             writer.writerow(fields)
         writer.writerow([datetime.now(timezone.utc).isoformat(timespec="seconds"), action,
-                         round((time.perf_counter()-start)*1000, 2),
-                         path.stat().st_size if path.exists() else 0, path.name, status])
+                         ms, path.stat().st_size if path and path.exists() else 0,
+                         path.name if path else "", status])
 
 
 def run(action, confirmation):
-    global snapshot
-    require(action in {"status", "backup", "restore", *FAILURES}, "Unknown operation.")
+    global snapshot, incident, replay
+    require(action in {"status", "backup", "restore", "pitr", *FAILURES}, "Unknown operation.")
     if action not in ("status", "backup"):
         require(confirmation == TARGET and snapshot, "Confirm the current test schema first.")
-    with connect() as conn, conn.cursor() as cur:
+    if action == "pitr":
+        require(private_dir is not None, "Start the isolated demo for binary log replay.")
+    cfg.db_password = password or ""
+    with connect(cfg) as conn, conn.cursor() as cur:
         base = inspect_db(cur, BASE)
-        require({k: v["rows"] for k, v in base["tables"].items()} == EXPECTED
-                and base["checks"] == [0, 0], "Verify the baseline counts and integrity first.")
+        verify_base(base)
         if snapshot:
-            require(base == snapshot[2], "Baseline changed. Restart and take a new backup.")
+            require(base == snapshot.base, "Baseline changed. Restart and take a new backup.")
         copy = inspect_db(cur, TARGET)
         if action != "status":
-            path = STORE / datetime.now(timezone.utc).strftime("bookstore_%Y%m%d_%H%M%S_%f.sql")
-            if action != "backup":
-                path = snapshot[0]
             start = time.perf_counter()
+            path = snapshot.path if snapshot and action != "backup" else None
             try:
                 if action == "backup":
-                    snapshot = (path, backup(conn, path), base)
+                    snapshot, result = backup(cfg, base)
+                    path = snapshot.path
+                    ms = round(result["elapsed_seconds"] * 1000, 2)
+                    replay = None
                 elif action == "restore":
-                    restore(conn, cur, path, snapshot[1])
+                    copy, ms = restore(conn, cur, path, snapshot.sha)
+                    incident = None
+                elif action == "pitr":
+                    replay = point_in_time(cfg, private_dir, snapshot)
+                    ms = round((time.perf_counter() - start) * 1000, 2)
                 else:
-                    require(owned and copy == base, "Restore a matching copy first.")
-                    cur.execute("USE " + TARGET)
-                    cur.execute(FAILURES[action])
+                    copy, ms = lab.simulate(cur, action, confirmation, snapshot, copy)
+                    incident = action
+                require(inspect_db(cur, BASE) == base, "Source changed during operation. Restart the lab.")
             except Exception:
-                record(action, start, path, "failed")
+                record(action, round((time.perf_counter()-start)*1000, 2), path, "failed")
                 raise
-            record(action, start, path, "completed")
-            copy = inspect_db(cur, TARGET)
-        return dict(base=base, copy=copy, target=TARGET, ready=bool(snapshot),
-                    match=owned and base == copy, history=history(), version=conn.get_server_info())
+            record(action, ms, path, "completed")
+        return dict(base=base, copy=copy, source=BASE, target=TARGET, ready=bool(snapshot),
+                    match=lab.owned and base == copy, history=history(), version=conn.get_server_info(),
+                    incident=incident, private=private_dir is not None, pitr=replay,
+                    snapshot=snapshot.path.name if snapshot else None)
 
 
 @app.after_request
@@ -181,17 +137,23 @@ def api(action):
     if request.headers.get("Origin") != "http://127.0.0.1:8765" or not request.is_json:
         abort(403)
     try:
+        body = request.get_json()
+        require(isinstance(body, dict), "Send a JSON object.")
         with lock:
-            return jsonify(run(action, request.get_json().get("confirm")))
+            return jsonify(run(action, body.get("confirm")))
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     except pymysql.MySQLError as exc:
         return jsonify(error=f"MySQL error {exc.args[0]}. Check login, privileges and seed."), 503
     except (OSError, subprocess.SubprocessError):
-        return jsonify(error="Check mysql and mysqldump on PATH, permissions and disk space."), 500
+        return jsonify(error="Check the backup file, MySQL tools, permissions and disk space."), 500
+
+
+def serve():
+    app.run(host="127.0.0.1", port=8765, threaded=False, use_reloader=False)
 
 
 if __name__ == "__main__":
     if password is None:
         password = getpass.getpass("Local MySQL password: ")
-    app.run(host="127.0.0.1", port=8765, threaded=False)
+    serve()

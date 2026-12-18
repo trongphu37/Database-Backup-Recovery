@@ -1,0 +1,10 @@
+# Per-machine secrets and generated data
+.env
+**/config.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backups/
+*.log
+~$*
