@@ -216,13 +216,16 @@ function ui() {
   }
   el("export").hidden = page!=="activity" || !state?.history.length;
 }
-async function run(action) {
+let reconnectTimer;
+async function run(action, retries = 6) {
   if (busy) return;
+  clearTimeout(reconnectTimer);
   busy = action;
   error = "";
   ui();
+  let response;
   try {
-    const response = await fetch("/api/"+action,{method:"POST",headers:{"Content-Type":"application/json"},
+    response = await fetch("/api/"+action,{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({confirm:state?.target})});
     if (!response.headers.get("Content-Type")?.includes("application/json")) throw Error("Invalid server response.");
     const result = await response.json();
@@ -231,7 +234,14 @@ async function run(action) {
     state = result;
   } catch (e) {
     state = null;
-    error = e.message + " Refresh to retry. Previous readings may be stale.";
+    if (!response) {
+      error = "Connection lost. Start Demo.bat if the lab stopped. " +
+        (retries ? "Reconnecting…" : "Select Refresh to reconnect.");
+      // A request may have finished before the connection failed. Never repeat a write.
+      if (retries) reconnectTimer = setTimeout(() => run("status", retries - 1), 4000);
+    } else {
+      error = e.message + " Refresh to retry. Previous readings may be stale.";
+    }
     el("version").className = "";
     el("version").textContent = "Check connection";
     el("health").textContent = "Unavailable";

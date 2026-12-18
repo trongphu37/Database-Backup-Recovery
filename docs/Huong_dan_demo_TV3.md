@@ -2,9 +2,15 @@
 
 ## Trước khi trình bày
 
-Mở **Demo.bat** ở thư mục gốc. Giữ cửa sổ lệnh mở và đợi trình duyệt tải xong
-http://127.0.0.1:8765/. Không cần nhập mật khẩu MySQL ở chế độ này. Khi kết thúc,
-nhấn Ctrl+C trong cửa sổ lệnh. Trên máy khác, xem [hướng dẫn cài đặt](../recovery/README.md).
+Mở **Demo.bat** ở thư mục gốc và đợi trình duyệt tải xong
+http://127.0.0.1:8765/. Máy chủ chạy nền nên cửa sổ lệnh có thể tự đóng.
+Mở lại Demo.bat khi đang chạy sẽ giữ nguyên phiên hiện tại. Khi kết thúc, mở
+**Stop_Demo.bat** để tắt máy chủ và dọn dữ liệu tạm. Trên máy khác, xem
+[hướng dẫn cài đặt](../recovery/README.md).
+
+Nếu thấy **Connection lost** hoặc **Failed to fetch**, mở Demo.bat rồi tải lại
+trang bằng Ctrl+F5. Trình duyệt chỉ tự thử đọc trạng thái, không tự lặp thao tác
+thay đổi dữ liệu. Sau khi khởi động một phiên mới, bấm Full backup lại.
 
 **Full backup** tạo file SQL của bookstore_db. **Restore copy** nạp file đó
 vào bản sao bookstore_test_… rồi so sánh với dữ liệu gốc. Mỗi lần chỉ chọn một

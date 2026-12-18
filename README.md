@@ -6,7 +6,8 @@ administration dashboard. The lab uses 75,005 synthetic records across five tabl
 **Windows quick start:** run **Demo.bat** with Python 3.10+ and the MySQL 8.4
 server and client tools available. Use **Full backup → Restore copy → Simulate a
 failure → Restore copy**. The Point-in-time page runs a separate log replay.
-**Demo.bat --check** repeats the experiments without the browser.
+**Demo.bat --check** repeats the experiments without the browser. The Windows
+demo runs in the background. Double-click **Stop_Demo.bat** to stop it.
 
 ![Verified bookstore recovery](docs/recovery/restored.png)
 

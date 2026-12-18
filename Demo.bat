@@ -12,8 +12,13 @@ if errorlevel 1 goto failed
 .venv\Scripts\python.exe -c "import flask, pymysql, cryptography" >nul 2>&1
 if errorlevel 1 .venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 if errorlevel 1 goto failed
-echo Starting a private MySQL lab. Press Ctrl+C to stop it after the demo.
-.venv\Scripts\python.exe -m recovery.demo %*
+if /i "%~1"=="--check" goto check
+echo Starting the private lab in the background. Use Stop_Demo.bat when finished.
+.venv\Scripts\python.exe -m recovery.launcher %*
+if errorlevel 1 goto failed
+exit /b 0
+:check
+.venv\Scripts\python.exe -m recovery.demo --check
 if errorlevel 1 goto failed
 exit /b 0
 :missing

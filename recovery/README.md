@@ -24,7 +24,10 @@ run python -m pip install -r backend/requirements.txt and python -m recovery.dem
 
 The demo starts a temporary server on a free local port with a random password.
 It seeds the original database.sql.sql and seed_data.sql. Open http://127.0.0.1:8765/
-using that exact origin. Stop with Ctrl+C and allow the console to finish closing.
+using that exact origin. Demo.bat runs in the background. Relaunching it opens
+the existing session. Use **Stop_Demo.bat** to shut down after the exercise.
+Check backups/demo/server.log if startup fails. The foreground Python command
+still uses Ctrl+C. After a connection loss, only status checks are retried.
 The server's data directory is temporary. Dumps and histories remain under
 backups/demo and are ignored by Git.
 
