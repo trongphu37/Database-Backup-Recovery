@@ -1,0 +1,5 @@
+failure,rows,backup_ms,dump_bytes,restore_ms,damaged_tables,matched_after,wrong_totals,orphans
+delete,75005,128.87,2891959,1082.97,1,5,0,0
+update,75005,122.98,2891959,1029.27,1,5,0,0
+table,75005,107.31,2891959,976.37,1,5,0,0
+database,75005,91.11,2891959,944.23,5,5,0,0
